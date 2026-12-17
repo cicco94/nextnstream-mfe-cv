@@ -8,6 +8,10 @@ import { CV_PRINT_STYLES, CV_STYLES } from './cv.styles';
 export function esportaPdf(pagina: HTMLElement, nomeFile: string): void {
   const copia = pagina.cloneNode(true) as HTMLElement;
   copia.querySelectorAll('.cv-no-export').forEach((el) => el.remove());
+  // the PDF shows the edited texts, but not the edit-mode outlines
+  copia.classList.remove('cv-modifica');
+  copia.querySelectorAll('[contenteditable]').forEach((el) => el.removeAttribute('contenteditable'));
+  copia.querySelectorAll('[spellcheck]').forEach((el) => el.removeAttribute('spellcheck'));
 
   const iframe = document.createElement('iframe');
   iframe.setAttribute('aria-hidden', 'true');

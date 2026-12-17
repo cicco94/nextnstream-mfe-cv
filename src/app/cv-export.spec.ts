@@ -22,13 +22,13 @@ describe('esportaPdf', () => {
       iframe.contentWindow!.print = print.bind(iframe.contentWindow!);
     });
 
-    esportaPdf(pagina, 'CV_Ciccotta_Andrea');
+    esportaPdf(pagina, 'Ciccotta_Andrea_CV_2026_December');
     await new Promise((r) => setTimeout(r));
 
     expect(print).toHaveBeenCalledOnce();
     expect(html).toContain('<h1>Andrea</h1>');
     expect(html).not.toContain('Download');
-    expect(titoloDuranteLaStampa).toBe('CV_Ciccotta_Andrea');
+    expect(titoloDuranteLaStampa).toBe('Ciccotta_Andrea_CV_2026_December');
     expect(document.title).toBe('NextNStream');
     expect(document.querySelector('iframe')).toBeNull();
   });

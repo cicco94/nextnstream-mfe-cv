@@ -4,6 +4,11 @@
  */
 
 /** Countries with a flag (see flag.component.ts). Add a code there to use a new one. */
+import { calcolaEta } from './cv-date';
+
+/** Birth date (months start from 0: 0 = January). The age on the page is computed from it. */
+export const DATA_NASCITA = new Date(1994, 0, 17);
+
 export type Paese = 'IT' | 'ES' | 'GB' | 'IE' | 'GI';
 
 export interface Luogo {
@@ -41,7 +46,8 @@ export interface Contatto {
 
 export interface Cv {
   nome: string;
-  titolo: string;
+  /** One role per line: each line is never split, wherever the page or the PDF wraps */
+  titolo: string[];
   foto: string;
   luogo: Luogo;
   contatti: Contatto[];
@@ -49,35 +55,38 @@ export interface Cv {
   profilo: string[];
   citazione: string;
   esperienze: Voce[];
-  formazione: { ente: string; periodo: string; titolo: string; voto?: string }[];
-  competenze: { area: string; voci: string[] }[];
+  formazione: {
+    ente: string;
+    periodo: string;
+    titolo: string;
+    voto?: string;
+    /** Flag of the country, shown first */
+    paese: Paese;
+    /** Emoji of the place, shown after the flag (e.g. the elephant of Catania) */
+    simbolo: { emoji: string; significato: string };
+  }[];
   certificazioni: Voce[];
-  progetti: Voce[];
   lingue: { lingua: string; livello: string; paese: Paese }[];
-  riconoscimenti: Voce[];
   hobby: { categoria: string; voci: string[] }[];
-  puntiDiForza: string[];
 }
 
 export const CV: Cv = {
-  nome: 'Andrea Ciccotta',
-  titolo: 'Software Engineer / Full Stack Developer',
+  nome: 'Ciccotta Andrea',
+  titolo: ['Software architect', 'Full stack developer'],
   foto: 'photo.jpg',
   luogo: { testo: 'Catania, Italy', paesi: ['IT'] },
   contatti: [
-    { etichetta: 'Date of birth', valore: '17 January 1994' },
+    { etichetta: 'Age', valore: `${calcolaEta(DATA_NASCITA)} years old` },
     { etichetta: 'Mobile', valore: '+39 3517055908', href: 'tel:+393517055908' },
     { etichetta: 'Email', valore: 'ciccottandrea@gmail.com', href: 'mailto:ciccottandrea@gmail.com' },
     { etichetta: 'LinkedIn', valore: 'linkedin.com/in/ciccottandrea', href: 'https://www.linkedin.com/in/ciccottandrea' },
     { etichetta: 'GitHub', valore: 'github.com/cicco94', href: 'https://github.com/cicco94' },
+    { etichetta: 'Portfolio', valore: 'https://nextnstream.web.app/', href: 'https://nextnstream.web.app/' }
   ],
-  banner: { titolo: 'JAVA • DATA • CLOUD', sottotitolo: 'Backend engineering • distributed systems • modern web' },
+  banner: { titolo: 'JAVA SPRING • TYPESCRIPT • JAVASCRIPT', sottotitolo: 'Microservices for distributed systems • Modern web' },
 
   profilo: [
-    'Software Engineer with international experience in software development and a strong specialization in the Java ecosystem. ' +
-      'Passionate about technology and building scalable solutions, with experience in international teams and complex technical environments.',
-    'Focused on continuous improvement, code quality, and learning new technologies. Background in backend development, ' +
-      'data processing and management, distributed systems, and enterprise applications.',
+    'Software Engineer with international experience in software development and specialized in the Java spring ecosystem. Passionate about technology and building scalable solutions, with experience in international teams and complex technical environments. Focused on continuous improvement, code quality, and learning new technologies. Background in backend development, data processing and management, distributed systems, and enterprise applications.',
   ],
   citazione: 'Do the best you can until you know better. Then when you know better, do better.',
 
@@ -85,68 +94,48 @@ export const CV: Cv = {
     {
       organizzazione: 'BVGroup',
       settore: 'Enterprise technology & payment systems',
-      ruolo: 'Java Developer',
+      ruolo: 'Java Spring Developer & Software architect at BVGroup - Payment systems',
       periodo: '2020 – 2026',
       luogo: { testo: 'Gibraltar', paesi: ['GI', 'ES'] },
-      punti: [
-        'Developed and maintained enterprise software applications.',
-        'Backend development with a strong focus on the Java ecosystem.',
-        'Collaborated within international software development teams.',
-        'Worked with architectures and technologies designed for scalability and reliability.',
-        'Worked with distributed systems and technologies for data processing and management.',
-        'Contributed to continuous improvement of software applications and components.',
-        'Worked in the context of generic enterprise payment systems and related software services.',
-      ],
+      descrizione: 'I designed and built backend services for payments, fraud prevention, reporting and regulatory compliance on a high-traffic, multi-brand digital payments platform. I owned the payment processing flow that routes each customer payment method through a chain of regulatory and fraud checks, handling 10 to 100 payments per minute with sharp peaks during high-traffic events, so that every transaction is correctly approved or rejected. I made architectural decisions on the event-driven, distributed processing behind these flows, and implemented compliance rules for a dozen of regulated markets, including the UK, Gibraltar, Ireland, Germany, Ontario and India, together with customer protection controls required by regulators, such as spending limits. I ran these services on the cloud in containers, delivered through automated CI/CD pipelines, and improved their reliability with unit and integration tests and with monitoring dashboards and alerts on the critical payment flows, which made production issues visible and resolved much faster. I kept payment and compliance data correct, traceable and audit-ready across relational and non-relational databases, supporting regulatory audits in several jurisdictions. I worked in an international team of 4 to 7 engineers, owned a dozen of microservices end to end including on-call support for business-critical systems, helped onboard and mentor new team members, and collaborated with product and compliance stakeholders from requirements to production.',
       tecnologie: [
-        'Java', 'Java Spring', 'Kafka', 'MongoDB', 'NoSQL', 'SQL', 'Oracle SQL', 'Relational Databases',
-        'Google Cloud Platform (GCP)', 'Docker', 'CI/CD', 'Maven', 'Git', 'JUnit', 'Testing',
-        'Software Observability', 'JSON', 'JavaScript', 'CSS',
+        'Java Spring', 'Google Cloud Platform (GCP)', 'Kubernetes', 'Docker', 'Kafka', 'Oracle SQL', 'Relational Databases', 'MongoDB', 'NoSQL',
+        'CI/CD', 'Software Observability', 'Grafana', 'Maven', 'Git', 'JUnit', 'Testing'
       ],
     },
     {
       organizzazione: 'Alveo Technology',
       settore: 'Cloud-based financial data management',
-      ruolo: 'React.js Developer',
+      ruolo: 'React.js Developer at Alveo Technology - Financial data management platform',
       periodo: '2019 – 2020',
       luogo: { testo: 'London, United Kingdom', paesi: ['GB'] },
-      descrizione:
-        'Developed and maintained web applications using React.js within a cloud-based financial data management platform. ' +
-        'Focused on responsive, user-friendly interfaces, new features, and integration of frontend components with APIs and backend services. ' +
-        'Worked closely with the development team to deliver scalable and maintainable solutions for complex financial data management requirements.',
-      tecnologie: ['React.js', 'JavaScript', 'CSS', 'JSON', 'Scala', 'Maven', 'Git', 'Docker', 'Testing'],
+      descrizione: 'Developed and maintained web applications for a cloud-based financial data management platform. Built responsive, user-friendly interfaces that make complex financial data easy to browse, read and manage. Implemented new features and improved existing components. Integrated frontend components with REST APIs and backend services. Collaborated closely with backend developers and the wider team to deliver scalable, maintainable solutions for complex financial data requirements.',
+      tecnologie: ['React.js', 'Typescript', 'JavaScript', 'JSON', 'SCSS', 'HTML5'],
     },
     {
       organizzazione: 'Xacria',
       settore: 'Telecommunications software',
-      ruolo: 'Angular Developer',
+      ruolo: 'Angular Developer at Xacria - Telecommunications data management platform',
       periodo: '2018 – 2019',
       luogo: { testo: 'Catania, Italy', paesi: ['IT'] },
-      descrizione:
-        'Developed and maintained web applications using Angular. Built responsive and user-friendly interfaces, integrated frontend applications ' +
-        'with APIs, and implemented new features and improvements within a modern software environment for the telecommunications industry. ' +
-        'Collaborated with the development team to deliver reliable and maintainable solutions tailored to complex business requirements.',
-      tecnologie: ['Angular', 'JavaScript', 'CSS', 'JSON', 'Java Spring', 'Kafka', 'MongoDB', 'NoSQL', 'Maven', 'Git', 'Docker', 'Testing'],
+      descrizione: 'Developed and maintained web applications for telecommunications software. Built responsive, user-friendly interfaces for complex, data-heavy workflows. Integrated the frontend with REST APIs and backend microservices. Implemented new features and improvements to existing applications. Collaborated with backend developers and the wider team to deliver reliable, maintainable solutions for complex business requirements.',
+      tecnologie: ['Angular', 'Typescript', 'JavaScript', 'JSON', 'SCSS', 'HTML5'],
     },
   ],
 
   formazione: [
-    { ente: 'University of Catania', periodo: '2016 – 2018', titolo: 'MSc in Data Science', voto: '110/110' },
-    { ente: 'University of Catania', periodo: '2012 – 2016', titolo: 'BSc in Computer Science' },
-  ],
-
-  competenze: [
-    { area: 'Programming Languages', voci: ['Java', 'Scala', 'Python', 'JavaScript'] },
-    { area: 'Backend & Frameworks', voci: ['Spring / Spring Boot', 'Spring WebFlux', 'Java ecosystem'] },
-    { area: 'Data & Databases', voci: ['MongoDB', 'Data Modeling', 'MongoDB Aggregation Framework'] },
-    { area: 'Distributed Systems & Streaming', voci: ['Apache Kafka', 'Kafka Streams'] },
     {
-      area: 'Software Engineering',
-      voci: [
-        'Object-Oriented Programming', 'API Development', 'Reactive Programming', 'Distributed Systems',
-        'Software Architecture', 'Clean Code', 'Design Patterns',
-      ],
+      ente: 'University of Catania', periodo: '2016 – 2018', titolo: 'MSc in Data Science', voto: '110L/110',
+      paese: 'IT', simbolo: { emoji: '🐘', significato: 'Elephant, symbol of Catania' },
     },
-    { area: 'Tools & Technologies', voci: ['Git', 'GitHub', 'Linux'] },
+    {
+      ente: 'University of Catania', periodo: '2012 – 2016', titolo: 'BSc in Computer Science',
+      paese: 'IT', simbolo: { emoji: '🐘', significato: 'Elephant, symbol of Catania' },
+    },
+    {
+      ente: 'Trinity College Dublin', periodo: '2011', titolo: 'English Language Certification',
+      paese: 'IE', simbolo: { emoji: '☘️', significato: 'Shamrock, symbol of Dublin' },
+    },
   ],
 
   certificazioni: [
@@ -160,53 +149,13 @@ export const CV: Cv = {
     },
   ],
 
-  progetti: [
-    {
-      organizzazione: 'GitHub',
-      settore: 'Personal software projects & code',
-      ruolo: 'GitHub Portfolio',
-      link: { testo: 'github.com/cicco94', href: 'https://github.com/cicco94' },
-      descrizione: 'Personal repository portfolio covering software development projects and technical experimentation.',
-    },
-  ],
-
   lingue: [
     { lingua: 'Italian', livello: 'Native', paese: 'IT' },
     { lingua: 'English', livello: 'Full professional proficiency', paese: 'GB' },
   ],
 
-  riconoscimenti: [
-    {
-      organizzazione: 'Sidero Ltd',
-      settore: 'Software engineering • IT',
-      ruolo: 'Java Developer – Permanent Offer',
-      periodo: '2019',
-      luogo: { testo: 'Athlone, Ireland', paesi: ['IE'] },
-      descrizione: 'Received a permanent Java Developer job offer, which I ultimately had to decline.',
-    },
-    {
-      organizzazione: 'Gulliver Project',
-      settore: 'International study experience',
-      ruolo: 'Gulliver Project – Scholarship',
-      periodo: '2011',
-      luogo: { testo: 'Dublin, Ireland', paesi: ['IE'] },
-      descrizione:
-        'Scholarship that enabled a one-month stay in Dublin to study English, culminating in the Trinity B1 certification.',
-    },
-  ],
-
   hobby: [
     { categoria: 'Sport', voci: ['Blue-belt Brazilian Jiu-Jitsu — AJP Master 1 competitor', 'Brown-belt Traditional Jiu-Jitsu'] },
     { categoria: 'Gaming', voci: ['Magic: The Gathering Arena — Platinum 3 on Standard Bo3', 'Platinum trophies on games such as Skyrim'] },
-  ],
-
-  puntiDiForza: [
-    'Strong commitment to continuous learning',
-    'Continuous-improvement mindset',
-    'Experience in international environments',
-    'Interest in complex systems and emerging technologies',
-    'Passion for technology',
-    'Problem-solving attitude',
-    'Strong team collaboration',
   ],
 };
