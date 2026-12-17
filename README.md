@@ -1,6 +1,11 @@
 # nextnstream-mfe-cv
 
-**CV** micro-frontend of [NextNStream](https://nextnstream.web.app/cv): the CV of Andrea Ciccotta (experience, skills, languages with flags), with a "Download PDF" button.
+**CV** micro-frontend of [NextNStream](https://nextnstream.web.app/cv): the CV of Andrea Ciccotta, as a web page
+that can be **tailored on the fly and downloaded as PDF**.
+
+Every application is different: a recruiter wants the backend experience first, a startup asks about the
+frontend, a bank looks for Java and Kafka. Instead of keeping ten versions of a Word file, the CV lives here
+once (`src/app/cv.ts`) and is adjusted in the browser for each company, in a minute, before downloading it.
 
 It is a **remote** built with Angular 22 and Native Federation v4. It lives in its own repository and is
 built, tested and deployed **on its own**: the NextNStream shell discovers it at runtime through the
@@ -13,6 +18,55 @@ rebuilding or redeploying the shell or the other micro-frontends.
 | Standalone (dev/debug only, not indexed) | https://nextnstream-mfe-cv.web.app |
 | What the shell loads | https://nextnstream-mfe-cv.web.app/remoteEntry.json |
 | Local dev server | http://localhost:4204 |
+
+## What the page does
+
+| Feature | How |
+|---|---|
+| **All the CV in one data file** | `src/app/cv.ts`: every section is an array (experience, education, languages, hobbies...). Add, remove or reorder entries and the page follows |
+| **Edit on the fly** | "✏️ Edit" makes every text editable in place (`cvEdit` directive, `contenteditable="plaintext-only"`) |
+| **Add and remove items** | in edit mode: × on every technology tag and contact, "+ Add" and "+ Add contact" to create new ones |
+| **Reset** | "↺ Reset changes" rebuilds the page from `cv.ts` |
+| **Download PDF** | prints a copy of the page with the browser's engine (same fonts, colors and flags): choose "Save as PDF". No header/footer with date and URL |
+| **Dynamic file name** | `Ciccotta_Andrea_CV_<year>_<month>`, computed when you click (e.g. `Ciccotta_Andrea_CV_2026_December`) |
+| **Dynamic age** | computed from `DATA_NASCITA` in `cv.ts`, the birthday counts only once it has passed |
+| **Flags** | drawn in SVG (`flag.component.ts`): sharp, printed in the PDF, and they work on Windows, where emoji flags show up as two letters |
+| **Responsive** | on phones the photo comes first, tables stack, nothing scrolls sideways |
+
+Changes made in the browser are **not saved**: they are meant for one application. A reload brings back the CV
+of `cv.ts`; permanent changes go in `cv.ts`.
+
+### Tailoring the CV for an application
+
+1. Open https://nextnstream.web.app/cv and click **✏️ Edit**.
+2. Change the title, the summary, the bullet points; remove the technologies that don't matter for this
+   company, add the ones they ask for; adjust the contacts.
+3. Click **⬇ Download PDF** → in the print window choose **Save as PDF**. The file is already named
+   `Ciccotta_Andrea_CV_<year>_<month>.pdf`.
+
+If date and URL still appear at the top and bottom of the PDF (browsers other than Chrome/Edge), untick
+"Headers and footers" in the print window.
+
+### Changing the CV for good: `src/app/cv.ts`
+
+```ts
+export const DATA_NASCITA = new Date(1994, 0, 17);   // months start from 0: 0 = January
+
+export const CV: Cv = {
+  nome: 'Ciccotta Andrea',
+  titolo: ['Software architect', 'Full stack developer'],   // one line each, never split
+  contatti: [{ etichetta: 'Email', valore: '...', href: 'mailto:...' }, ...],
+  esperienze: [{ ruolo: '...', periodo: '2020 – 2026', luogo: { testo: 'Gibraltar', paesi: ['GI', 'ES'] },
+                 descrizione: '...', tecnologie: ['Java', 'Kafka', ...] }, ...],
+  formazione: [{ ente: 'University of Catania', ..., paese: 'IT',
+                 simbolo: { emoji: '🐘', significato: 'Elephant, symbol of Catania' } }, ...],
+  lingue: [{ lingua: 'Italian', livello: 'Native', paese: 'IT' }, ...],
+  ...
+};
+```
+
+To use a new flag: add its code to `Paese` in `cv.ts` and its drawing to `flag.component.ts`. The photo is
+`public/photo.jpg`.
 
 ## How it fits in NextNStream
 
@@ -125,5 +179,13 @@ nextnstream-mfe-cv/
 └── src/
     ├── main.ts                initFederation, then bootstrap (standalone mode)
     ├── bootstrap.ts / app/app.*   used ONLY in standalone mode
-    └── app/cv.routes.ts   the routes exposed to the shell (CV_ROUTES)
+    └── app/
+        ├── cv.routes.ts       the routes exposed to the shell (CV_ROUTES)
+        ├── cv.ts              ALL the content of the CV (edit here)
+        ├── cv.component.*     the page: edit mode, add/remove items, reset, download
+        ├── editable.directive.ts   cvEdit: makes a text editable while edit mode is on
+        ├── flag.component.ts  the SVG flags
+        ├── cv-export.ts       PDF export (prints a copy of the page in a hidden iframe)
+        ├── cv.styles.ts       CSS shared by the page and the PDF (+ print-only rules)
+        └── cv-date.ts         age and PDF file name, computed from today
 ```
