@@ -58,9 +58,10 @@ export const CV: Cv = {
   contatti: [{ etichetta: 'Email', valore: '...', href: 'mailto:...' }, ...],
   esperienze: [{ ruolo: '...', periodo: '2020 – 2026', luogo: { testo: 'Gibraltar', paesi: ['GI', 'ES'] },
                  descrizione: '...', tecnologie: ['Java', 'Kafka', ...] }, ...],
-  formazione: [{ ente: 'University of Catania', ..., paese: 'IT',
+  formazione: [{ ente: 'University of Catania', ..., paesi: ['IT'],
                  simbolo: { emoji: '🐘', significato: 'Elephant, symbol of Catania' } }, ...],
   lingue: [{ lingua: 'Italian', livello: 'Native', paese: 'IT' }, ...],
+  hobby: [{ categoria: 'Sport', simbolo: { emoji: '🥋', significato: 'Martial arts' }, paesi: [], voci: [...] }, ...],
   ...
 };
 ```

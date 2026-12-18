@@ -13,4 +13,11 @@ describe('cv-date', () => {
     expect(nomeFilePdf('Ciccotta Andrea', new Date(2026, 11, 17))).toBe('Ciccotta_Andrea_CV_2026_December');
     expect(nomeFilePdf('Ciccotta Andrea', new Date(2027, 2, 1))).toBe('Ciccotta_Andrea_CV_2027_March');
   });
+
+  it('cleans a name typed in edit mode', () => {
+    const dicembre = new Date(2026, 11, 17);
+    expect(nomeFilePdf('  Mario   Rossi\n', dicembre)).toBe('Mario_Rossi_CV_2026_December');
+    expect(nomeFilePdf('A/B: "C"?', dicembre)).toBe('A_B_C_CV_2026_December');
+    expect(nomeFilePdf('   ', dicembre)).toBe('CV_2026_December');
+  });
 });
