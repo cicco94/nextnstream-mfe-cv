@@ -3,13 +3,44 @@
  * add, remove or reorder entries in the arrays and the page follows.
  */
 
-/** Countries with a flag (see flag.component.ts). Add a code there to use a new one. */
 import { calcolaEta } from './cv-date';
 
 /** Birth date (months start from 0: 0 = January). The age on the page is computed from it. */
 export const DATA_NASCITA = new Date(1994, 0, 17);
 
-export type Paese = 'IT' | 'ES' | 'GB' | 'IE' | 'GI';
+/** Countries with a flag (drawn in flag.component.ts) */
+export type Paese =
+  'IT'
+  | 'IE'
+  | 'ES'
+  | 'GB'
+  | 'GI'
+  | 'FR'
+  | 'DE'
+  | 'NL'
+  | 'BE'
+  | 'AT'
+  | 'PL'
+  | 'UA'
+  | 'RU'
+  | 'PT'
+  | 'CH'
+  | 'SE'
+  | 'NO'
+  | 'DK'
+  | 'FI'
+  | 'GR'
+  | 'US'
+  | 'CA'
+  | 'MX'
+  | 'BR'
+  | 'TR'
+  | 'AE'
+  | 'IN'
+  | 'CN'
+  | 'JP'
+  | 'KR'
+  | 'AU';
 
 export interface Luogo {
   testo: string;
@@ -38,6 +69,12 @@ export interface Voce {
   tecnologie?: string[];
 }
 
+/** An emoji with its meaning (read by screen readers and shown as a tooltip) */
+export interface Simbolo {
+  emoji: string;
+  significato: string;
+}
+
 export interface Contatto {
   etichetta: string;
   valore: string;
@@ -60,14 +97,21 @@ export interface Cv {
     periodo: string;
     titolo: string;
     voto?: string;
-    /** Flag of the country, shown first */
-    paese: Paese;
-    /** Emoji of the place, shown after the flag (e.g. the elephant of Catania) */
-    simbolo: { emoji: string; significato: string };
+    /** Flags of the countries, shown first (zero, one or more) */
+    paesi: Paese[];
+    /** Emoji of the place, shown after the flags (e.g. the elephant of Catania); pick one from emoji.ts */
+    simbolo: Simbolo;
   }[];
   certificazioni: Voce[];
   lingue: { lingua: string; livello: string; paese: Paese }[];
-  hobby: { categoria: string; voci: string[] }[];
+  hobby: {
+    categoria: string;
+    /** Icon before the category; pick one from emoji.ts */
+    simbolo: Simbolo;
+    /** Optional flags (e.g. where you compete) */
+    paesi: Paese[];
+    voci: string[];
+  }[];
 }
 
 export const CV: Cv = {
@@ -86,7 +130,7 @@ export const CV: Cv = {
   banner: { titolo: 'JAVA SPRING • TYPESCRIPT • JAVASCRIPT', sottotitolo: 'Microservices for distributed systems • Modern web' },
 
   profilo: [
-    'Software Engineer with international experience in software development and specialized in the Java spring ecosystem. Passionate about technology and building scalable solutions, with experience in international teams and complex technical environments. Focused on continuous improvement, code quality, and learning new technologies. Background in backend development, data processing and management, distributed systems, and enterprise applications.',
+    'Software architect with international experience in software development and specialized in the Java spring ecosystem. Passionate about technology and building scalable solutions, with experience in international teams and complex technical environments. Focused on continuous improvement, code quality, and learning new technologies. Background in backend development, data processing and management, distributed systems, and enterprise applications.',
   ],
   citazione: 'Do the best you can until you know better. Then when you know better, do better.',
 
@@ -126,15 +170,15 @@ export const CV: Cv = {
   formazione: [
     {
       ente: 'University of Catania', periodo: '2016 – 2018', titolo: 'MSc in Data Science', voto: '110L/110',
-      paese: 'IT', simbolo: { emoji: '🐘', significato: 'Elephant, symbol of Catania' },
+      paesi: ['IT'], simbolo: { emoji: '🐘', significato: 'Elephant, symbol of Catania' },
     },
     {
       ente: 'University of Catania', periodo: '2012 – 2016', titolo: 'BSc in Computer Science',
-      paese: 'IT', simbolo: { emoji: '🐘', significato: 'Elephant, symbol of Catania' },
+      paesi: ['IT'], simbolo: { emoji: '🐘', significato: 'Elephant, symbol of Catania' },
     },
     {
       ente: 'Trinity College Dublin', periodo: '2011', titolo: 'English Language Certification',
-      paese: 'IE', simbolo: { emoji: '☘️', significato: 'Shamrock, symbol of Dublin' },
+      paesi: ['IE'], simbolo: { emoji: '☘️', significato: 'Shamrock, symbol of Dublin' },
     },
   ],
 
@@ -155,7 +199,13 @@ export const CV: Cv = {
   ],
 
   hobby: [
-    { categoria: 'Sport', voci: ['Blue-belt Brazilian Jiu-Jitsu — AJP Master 1 competitor', 'Brown-belt Traditional Jiu-Jitsu'] },
-    { categoria: 'Gaming', voci: ['Magic: The Gathering Arena — Platinum 3 on Standard Bo3', 'Platinum trophies on games such as Skyrim'] },
+    {
+      categoria: 'Sport', simbolo: { emoji: '🥋', significato: 'Martial arts' }, paesi: [],
+      voci: ['Blue-belt Brazilian Jiu-Jitsu — AJP Master 1 competitor', 'Brown-belt Traditional Jiu-Jitsu'],
+    },
+    {
+      categoria: 'Gaming', simbolo: { emoji: '🎮', significato: 'Gaming' }, paesi: [],
+      voci: ['Magic: The Gathering Arena — Platinum 3 on Standard Bo3', 'Platinum trophies on games such as Skyrim'],
+    },
   ],
 };
