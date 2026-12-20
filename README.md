@@ -54,7 +54,7 @@ export const DATA_NASCITA = new Date(1994, 0, 17);   // months start from 0: 0 =
 
 export const CV: Cv = {
   nome: 'Ciccotta Andrea',
-  titolo: ['Software architect', 'Full stack developer'],   // one line each, never split
+  titolo: ['Software architect', 'Full-stack developer'],   // one line each, never split
   contatti: [{ etichetta: 'Email', valore: '...', href: 'mailto:...' }, ...],
   esperienze: [{ ruolo: '...', periodo: '2020 – 2026', luogo: { testo: 'Gibraltar', paesi: ['GI', 'ES'] },
                  descrizione: '...', tecnologie: ['Java', 'Kafka', ...] }, ...],
@@ -86,6 +86,8 @@ nextnstream-shell ──reads──▶ nextnstream-registry (registry.json)
 ## Requirements
 
 - Node.js 24 LTS (or ^22.22.3)
+- Access to GitHub Packages for the shared design library `@cicco94/nextnstream-ui`, once per computer:
+  see [Installing from GitHub Packages](https://github.com/cicco94/nextnstream-ui#installing-from-github-packages)
 - Firebase CLI, only to deploy: `npm install -g firebase-tools` then `firebase login`
 
 ## First time
@@ -93,6 +95,18 @@ nextnstream-shell ──reads──▶ nextnstream-registry (registry.json)
 ```bash
 npm install
 ```
+
+## Shared design
+
+Colours, fonts, cards, labels, buttons and grids come from the shared library
+[`@cicco94/nextnstream-ui`](https://github.com/cicco94/nextnstream-ui) (a normal npm dependency, with its own version):
+
+- `angular.json` loads `node_modules/@cicco94/nextnstream-ui/styles/base.css` (design tokens + base page styles)
+- the CV page itself keeps its own styles (`cv.styles.ts`, with `--cv-...` variables): they are also printed into the
+  PDF, which is generated in a separate document where the shell's styles don't exist
+- Native Federation shares the library: inside the shell it is downloaded once for all the micro-frontends
+
+To move to a new version: `npm install @cicco94/nextnstream-ui@latest`, then test, PR and deploy as usual.
 
 ## Daily work
 
@@ -108,6 +122,10 @@ npm run build    # production build in dist/cv/browser (with remoteEntry.json)
 2. In the `nextnstream-shell` repository, `public/registry.local.json` already points to
    `http://localhost:<port>/remoteEntry.json` for every micro-frontend.
 3. Start the shell (`npm start` there) and open http://localhost:4200/cv.
+
+To start the shell and every micro-frontend at once (one window each), see
+[Run the whole platform locally](https://github.com/cicco94/nextnstream-shell#run-the-whole-platform-locally)
+in the shell's README; to try an unpublished version of the design library, see the section right after it.
 
 ## Deploy (Firebase Hosting)
 

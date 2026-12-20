@@ -116,7 +116,7 @@ export interface Cv {
 
 export const CV: Cv = {
   nome: 'Ciccotta Andrea',
-  titolo: ['Software architect', 'Full stack developer'],
+  titolo: ['Software architect', 'Full-stack developer'],
   foto: 'photo.jpg',
   luogo: { testo: 'Catania, Italy', paesi: ['IT'] },
   contatti: [
