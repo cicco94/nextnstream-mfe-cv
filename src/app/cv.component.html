@@ -58,6 +58,75 @@
     }
   </ng-template>
 
+  <!-- An entry of experience or interests: title, place and period, description, bullet points, technologies -->
+  <ng-template #voce let-lista="lista" let-e="e" let-primo="primo" let-ultimo="ultimo" let-nome="nome" let-classe="classe">
+  <div [class]="classe" [attr.data-id]="e.id">
+    <div>
+      <div class="cv-riga-titolo">
+        <h3 cvEdit>{{ e.ruolo }}</h3>
+        @if (modifica()) {
+          <ng-container [ngTemplateOutlet]="controlli"
+            [ngTemplateOutletContext]="{ lista: lista, id: e.id, primo: primo, ultimo: ultimo, nome: nome }" />
+        }
+      </div>
+      <div class="cv-meta">
+        @if (e.luogo) {
+          <span class="cv-luogo">
+            @for (p of e.luogo.paesi; track $index) {
+              <cv-flag [paese]="p" />
+              @if (modifica()) {
+                <button type="button" class="cv-rimuovi cv-no-export" aria-label="Remove flag" (click)="rimuoviBandiera(lista, e.id, $index)">×</button>
+              }
+            }
+            @if (modifica()) {
+              <select class="cv-scelta cv-no-export" aria-label="Add a flag" (change)="aggiungiBandiera(lista, e.id, $event)">
+                <option value="">+ flag</option>
+                @for (p of paesi; track p.codice) { <option [value]="p.codice">{{ p.nome }}</option> }
+              </select>
+            }
+          </span>
+        }
+        @if (e.periodo) { <span cvEdit>{{ e.periodo }}</span> }
+        @if (e.periodo && e.luogo) { <span>•</span> }
+        @if (e.luogo) { <span cvEdit>{{ e.luogo.testo }}</span> }
+        @if (e.link) { <a [href]="e.link.href" target="_blank" rel="noopener" cvEdit>{{ e.link.testo }}</a> }
+      </div>
+      @if (e.descrizione) { <p cvEdit>{{ e.descrizione }}</p> }
+      @if (e.punti.length) {
+        <ul>
+          @for (pt of e.punti; track pt.id) {
+            <li [attr.data-id]="pt.id">
+              <span cvEdit>{{ pt.testo }}</span>
+              @if (modifica()) {
+                <button type="button" class="cv-rimuovi cv-no-export" aria-label="Remove line"
+                  (click)="rimuoviDa(lista, e.id, 'punti', pt.id)">×</button>
+              }
+            </li>
+          }
+        </ul>
+      }
+      @if (e.tecnologie.length || modifica()) {
+        <ul class="cv-tag" aria-label="Technologies">
+          @for (t of e.tecnologie; track t.id) {
+            <li [attr.data-id]="t.id">
+              <span cvEdit>{{ t.testo }}</span>
+              @if (modifica()) {
+                <button type="button" class="cv-rimuovi cv-no-export" [attr.aria-label]="'Remove ' + t.testo"
+                  (click)="rimuoviDa(lista, e.id, 'tecnologie', t.id)">×</button>
+              }
+            </li>
+          }
+          @if (modifica()) {
+            <li class="cv-no-export cv-tag-aggiungi">
+              <button type="button" class="cv-aggiungi" (click)="aggiungiIn(lista, e.id, 'tecnologie', 'New technology')">+ Add</button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </div>
+  </ng-template>
+
   <!-- "versione" changes on "Reset changes": the content is rebuilt from cv.ts -->
   @for (versione of [versione()]; track versione) {
     <header class="cv-intestazione">
@@ -126,71 +195,19 @@
         <button type="button" class="cv-aggiungi cv-aggiungi-sezione cv-no-export" (click)="aggiungiEsperienza()">+ Add experience</button>
       }
       @for (e of esperienze(); track e.id) {
-        <div class="cv-voce" [attr.data-id]="e.id">
-          <div>
-            <div class="cv-riga-titolo">
-              <h3 cvEdit>{{ e.ruolo }}</h3>
-              @if (modifica()) {
-                <ng-container [ngTemplateOutlet]="controlli"
-                  [ngTemplateOutletContext]="{ lista: esperienze, id: e.id, primo: $first, ultimo: $last, nome: 'experience' }" />
-              }
-            </div>
-            <div class="cv-meta">
-              @if (e.luogo) {
-                <span class="cv-luogo">
-                  @for (p of e.luogo.paesi; track $index) {
-                    <cv-flag [paese]="p" />
-                    @if (modifica()) {
-                      <button type="button" class="cv-rimuovi cv-no-export" aria-label="Remove flag" (click)="rimuoviBandiera(e.id, $index)">×</button>
-                    }
-                  }
-                  @if (modifica()) {
-                    <select class="cv-scelta cv-no-export" aria-label="Add a flag" (change)="aggiungiBandiera(e.id, $event)">
-                      <option value="">+ flag</option>
-                      @for (p of paesi; track p.codice) { <option [value]="p.codice">{{ p.nome }}</option> }
-                    </select>
-                  }
-                </span>
-              }
-              @if (e.periodo) { <span cvEdit>{{ e.periodo }}</span> }
-              @if (e.periodo && e.luogo) { <span>•</span> }
-              @if (e.luogo) { <span cvEdit>{{ e.luogo.testo }}</span> }
-              @if (e.link) { <a [href]="e.link.href" target="_blank" rel="noopener" cvEdit>{{ e.link.testo }}</a> }
-            </div>
-            @if (e.descrizione) { <p cvEdit>{{ e.descrizione }}</p> }
-            @if (e.punti.length) {
-              <ul>
-                @for (pt of e.punti; track pt.id) {
-                  <li [attr.data-id]="pt.id">
-                    <span cvEdit>{{ pt.testo }}</span>
-                    @if (modifica()) {
-                      <button type="button" class="cv-rimuovi cv-no-export" aria-label="Remove line"
-                        (click)="rimuoviDa(esperienze, e.id, 'punti', pt.id)">×</button>
-                    }
-                  </li>
-                }
-              </ul>
-            }
-            @if (e.tecnologie.length || modifica()) {
-              <ul class="cv-tag" aria-label="Technologies">
-                @for (t of e.tecnologie; track t.id) {
-                  <li [attr.data-id]="t.id">
-                    <span cvEdit>{{ t.testo }}</span>
-                    @if (modifica()) {
-                      <button type="button" class="cv-rimuovi cv-no-export" [attr.aria-label]="'Remove ' + t.testo"
-                        (click)="rimuoviDa(esperienze, e.id, 'tecnologie', t.id)">×</button>
-                    }
-                  </li>
-                }
-                @if (modifica()) {
-                  <li class="cv-no-export cv-tag-aggiungi">
-                    <button type="button" class="cv-aggiungi" (click)="aggiungiIn(esperienze, e.id, 'tecnologie', 'New technology')">+ Add</button>
-                  </li>
-                }
-              </ul>
-            }
-          </div>
-        </div>
+        <ng-container [ngTemplateOutlet]="voce"
+          [ngTemplateOutletContext]="{ lista: esperienze, e: e, primo: $first, ultimo: $last, nome: 'experience', classe: 'cv-voce' }" />
+      }
+    </section>
+
+    <section>
+      <h2 cvEdit>Personal interests</h2>
+      @if (modifica()) {
+        <button type="button" class="cv-aggiungi cv-aggiungi-sezione cv-no-export" (click)="aggiungiInteresse()">+ Add interest</button>
+      }
+      @for (e of interessi(); track e.id) {
+        <ng-container [ngTemplateOutlet]="voce"
+          [ngTemplateOutletContext]="{ lista: interessi, e: e, primo: $first, ultimo: $last, nome: 'interest', classe: 'cv-interesse' }" />
       }
     </section>
 

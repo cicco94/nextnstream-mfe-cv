@@ -32,6 +32,18 @@ describe('CvComponent', () => {
     expect(el.querySelector('.cv-voce h3')?.textContent).toContain(CV.esperienze[0].ruolo);
   });
 
+  it('shows the personal interests right after the experience: agentic AI and micro-frontends', async () => {
+    const el: HTMLElement = (await render()).nativeElement;
+    const titoli = [...el.querySelectorAll('section h2')].map((h) => h.textContent);
+    expect(titoli.slice(0, 4)).toEqual(['Professional profile', 'Professional experience', 'Personal interests', 'Education']);
+
+    const interessi = el.querySelectorAll('.cv-interesse');
+    expect(interessi.length).toBe(1);
+    expect(interessi[0].querySelector('h3')?.textContent).toBe(CV.interessi[0].ruolo);
+    expect(interessi[0].textContent).toContain('score-agent');
+    expect(interessi[0].textContent).toContain('micro-frontend');
+  });
+
   it('shows flag and city symbol before each education entry', async () => {
     const el: HTMLElement = (await render()).nativeElement;
     const righe = [...el.querySelectorAll('section')].find((s) => s.querySelector('h2')?.textContent === 'Education')!
