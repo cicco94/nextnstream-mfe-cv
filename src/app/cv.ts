@@ -91,6 +91,8 @@ export interface Cv {
   banner: { titolo: string; sottotitolo: string };
   profilo: string[];
   citazione: string;
+  /** Personal interests, right after the experience: same shape as an experience */
+  interessi: Voce[];
   esperienze: Voce[];
   formazione: {
     ente: string;
@@ -133,6 +135,20 @@ export const CV: Cv = {
     'Software architect with international experience in software development and specialized in the Java spring ecosystem. Passionate about technology and building scalable solutions, with experience in international teams and complex technical environments. Focused on continuous improvement, code quality, and learning new technologies. Background in backend development, data processing and management, distributed systems, and enterprise applications.',
   ],
   citazione: 'Do the best you can until you know better. Then when you know better, do better.',
+
+  interessi: [
+    {
+      organizzazione: 'score-agent',
+      settore: 'AI agentic engineering',
+      ruolo: 'AI agentic engineering - score-agent, a leaderboard AI agent',
+      descrizione: 'An AI agent that answers leaderboard questions in the chat of NextNStream, my micro-frontend platform.',
+      tecnologie: [
+        'Java', 'Spring AI', 'Tool calling', 'Claude (Anthropic API)', 'Ollama', 'Qwen3', 'Hugging Face', 'MongoDB Atlas',
+        'OpenTelemetry', 'Grafana', 'Google Cloud Run', 'Docker',
+        'Micro-frontends', 'Angular', 'Native Federation', 'TypeScript'
+      ],
+    },
+  ],
 
   esperienze: [
     {

@@ -1,6 +1,6 @@
 import { Component, ElementRef, Injector, ViewEncapsulation, WritableSignal, afterNextRender, inject, signal, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { CV, Contatto, Cv, Paese, Simbolo } from './cv';
+import { CV, Contatto, Cv, Paese, Simbolo, Voce } from './cv';
 import { esportaPdf } from './cv-export';
 import { nomeFilePdf } from './cv-date';
 import { CV_STYLES } from './cv.styles';
@@ -12,7 +12,7 @@ import { EMOJI } from './emoji';
 type ConId<T> = T & { id: number };
 type Testo = ConId<{ testo: string }>;
 
-/** Working copies of cv.ts: what edit mode adds, removes and reorders */
+/** Working copies of cv.ts: what edit mode adds, removes and reorders. Esperienza = an experience or an interest */
 export interface Esperienza {
   id: number;
   ruolo: string;
@@ -78,7 +78,8 @@ export class CvComponent {
   protected readonly foto = signal(this.fotoOriginale);
   protected readonly erroreFoto = signal('');
   protected readonly contatti = signal(this.copiaContatti());
-  protected readonly esperienze = signal(this.copiaEsperienze());
+  protected readonly interessi = signal(this.copiaVoci(CV.interessi));
+  protected readonly esperienze = signal(this.copiaVoci(CV.esperienze));
   protected readonly formazione = signal(this.copiaFormazione());
   protected readonly lingue = signal(this.copiaLingue());
   protected readonly hobby = signal(this.copiaHobby());
@@ -89,7 +90,8 @@ export class CvComponent {
     this.foto.set(this.fotoOriginale);
     this.erroreFoto.set('');
     this.contatti.set(this.copiaContatti());
-    this.esperienze.set(this.copiaEsperienze());
+    this.interessi.set(this.copiaVoci(CV.interessi));
+    this.esperienze.set(this.copiaVoci(CV.esperienze));
     this.formazione.set(this.copiaFormazione());
     this.lingue.set(this.copiaLingue());
     this.hobby.set(this.copiaHobby());
@@ -165,6 +167,20 @@ export class CvComponent {
     );
   }
 
+  aggiungiInteresse(): void {
+    this.aggiungi(
+      this.interessi,
+      {
+        id: this.nuovoId(),
+        ruolo: 'Interest - Project or topic',
+        descrizione: 'What you explore and what you built with it.',
+        punti: [],
+        tecnologie: [this.testo('Technology')],
+      },
+      true,
+    );
+  }
+
   aggiungiFormazione(): void {
     this.aggiungi(
       this.formazione,
@@ -223,18 +239,19 @@ export class CvComponent {
     if (paese) this.aggiorna(lista, id, (x) => ({ ...x, paesi: [...x.paesi, paese] }));
   }
 
-  protected rimuoviBandiera(esperienza: number, indice: number): void {
-    this.aggiorna(this.esperienze, esperienza, (e) =>
+  /** Flags of an experience or interest place */
+  protected rimuoviBandiera(lista: WritableSignal<Esperienza[]>, esperienza: number, indice: number): void {
+    this.aggiorna(lista, esperienza, (e) =>
       e.luogo ? { ...e, luogo: { ...e.luogo, paesi: e.luogo.paesi.filter((_, i) => i !== indice) } } : e,
     );
   }
 
-  protected aggiungiBandiera(esperienza: number, evento: Event): void {
+  protected aggiungiBandiera(lista: WritableSignal<Esperienza[]>, esperienza: number, evento: Event): void {
     const select = evento.target as HTMLSelectElement;
     const paese = select.value as Paese;
     select.value = '';
     if (!paese) return;
-    this.aggiorna(this.esperienze, esperienza, (e) => ({
+    this.aggiorna(lista, esperienza, (e) => ({
       ...e,
       luogo: { testo: e.luogo?.testo ?? '', paesi: [...(e.luogo?.paesi ?? []), paese] },
     }));
@@ -282,8 +299,9 @@ export class CvComponent {
     return CV.contatti.map((c) => this.conId(c));
   }
 
-  private copiaEsperienze(): Esperienza[] {
-    return CV.esperienze.map((e) => ({
+  /** Experiences and interests: same shape */
+  private copiaVoci(voci: Voce[]): Esperienza[] {
+    return voci.map((e) => ({
       id: this.nuovoId(),
       ruolo: e.ruolo,
       periodo: e.periodo,
